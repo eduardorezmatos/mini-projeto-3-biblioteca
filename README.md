@@ -9,7 +9,7 @@
 
 ## Vídeo de apresentação
 
-🎥 **Link do vídeo:** _[inserir link do vídeo aqui]_
+**Link do vídeo:** _[inserir link do vídeo aqui]_
 
 ## Sobre o projeto
 
@@ -32,7 +32,7 @@ Se o usuário digitar algo que não é número no menu ou no ano de publicação
 
 ## Tecnologias utilizadas
 
-- **Linguagem:** C, usando apenas a biblioteca padrão (`stdio.h` e `string.h`).
+- **Linguagem:** C, usando apenas a biblioteca padrão (`stdio.h`, `stdlib.h` e `string.h`).
 - **Compilador:** GCC (ou qualquer compilador C compatível).
 - **Armazenamento:** arquivo binário local (`livros.dat`).
 - Não há dependências externas, bibliotecas adicionais ou outras linguagens.
@@ -50,15 +50,26 @@ As informações de cada livro são armazenadas em uma estrutura (`struct livro`
 
 O campo `disponivel` utiliza os valores `1` para indicar que o livro está disponível e `0` para indicar que está emprestado.
 
-Os registros são organizados em um vetor com capacidade máxima de 100 livros.
+Os registros são organizados em um vetor alocado dinamicamente, que cresce conforme novos livros são cadastrados.
+
+## Alocação dinâmica de memória
+
+Em vez de um vetor de tamanho fixo, o programa reserva memória durante a execução, de acordo com a quantidade de livros:
+
+- **`malloc()`:** no início do programa, reserva espaço para 10 livros.
+- **`realloc()`:** quando o vetor fica cheio (ao carregar o arquivo ou ao cadastrar um livro), a função `aumentarcapacidade()` dobra o espaço disponível (10, 20, 40, ...). O resultado é guardado em um ponteiro temporário: se faltar memória, o vetor antigo continua válido e nenhum dado é perdido.
+- **`free()`:** ao sair do programa, a memória reservada é liberada.
+
+Assim, não existe mais um limite fixo de livros: a quantidade depende apenas da memória disponível.
 
 ## Organização das funções
 
 | Função | Responsabilidade |
 |---|---|
 | `salvar()` | Grava os registros dos livros no arquivo `livros.dat`. |
-| `carregar()` | Recupera os registros armazenados no arquivo e atualiza a quantidade de livros. |
-| `adicionar()` | Cadastra um novo livro no vetor. |
+| `aumentarcapacidade()` | Aumenta o vetor dinâmico com `realloc()` quando ele está cheio. |
+| `carregar()` | Recupera os registros armazenados no arquivo, um por vez, e atualiza a quantidade de livros. |
+| `adicionar()` | Cadastra um novo livro no vetor, aumentando-o se necessário. |
 | `buscar()` | Procura um livro pelo título. |
 | `listardisponiveis()` | Lista os livros disponíveis. |
 | `emprestarlivro()` | Registra o empréstimo de um livro. |
@@ -79,7 +90,7 @@ As funções de arquivo utilizadas são:
 
 ### Carregamento dos dados
 
-No início da execução, a função `carregar()` tenta abrir `livros.dat` no modo `rb` (leitura binária). Se o arquivo não puder ser aberto, a quantidade de livros é inicializada em zero. Caso consiga abri-lo, os registros são lidos para o vetor. Se ocorrer uma falha durante a leitura, o programa avisa o usuário e mantém apenas os livros que conseguiu ler.
+No início da execução, a função `carregar()` tenta abrir `livros.dat` no modo `rb` (leitura binária). Se o arquivo não puder ser aberto, a quantidade de livros é inicializada em zero. Caso consiga abri-lo, os registros são lidos um por vez com `fread()` e copiados para o vetor, que é aumentado sempre que fica cheio.
 
 ### Salvamento dos dados
 
@@ -90,7 +101,9 @@ A função `salvar()` abre `livros.dat` no modo `wb` (escrita binária) e grava 
 - **Arquivo inexistente:** na primeira execução `livros.dat` ainda não existe; o programa começa com zero livros, sem erro.
 - **Falha ao abrir para gravar** (ex.: sem permissão na pasta): o programa exibe uma mensagem de erro e continua funcionando.
 - **Falha na gravação:** o programa confere se `fwrite()` gravou todos os registros e se `fclose()` terminou sem erro; caso contrário, avisa o usuário.
-- **Liberação de recursos:** todo arquivo aberto é fechado com `fclose()` ao fim da operação.
+- **Falha na leitura ou falta de memória ao carregar:** o programa avisa o usuário e encerra **sem salvar**, para não sobrescrever `livros.dat` com dados incompletos.
+- **Falta de memória ao cadastrar:** o livro não é adicionado, e os livros já cadastrados continuam intactos.
+- **Liberação de recursos:** todo arquivo aberto é fechado com `fclose()` ao fim da operação, e a memória alocada é liberada com `free()` ao sair.
 
 > **Atenção:** o modo `wb` substitui o conteúdo anterior do arquivo. O programa regrava o conjunto de registros do vetor a cada salvamento.
 
@@ -124,20 +137,20 @@ O arquivo `livros.dat` será criado no diretório de trabalho do programa quando
 
 - **Structs:** agrupamento dos dados de cada livro.
 - **Vetores:** armazenamento de vários registros.
+- **Alocação dinâmica:** `malloc()`, `realloc()` e `free()` para o vetor crescer conforme a necessidade.
 - **Strings:** leitura e comparação dos títulos e autores.
 - **Funções:** divisão do programa em tarefas.
-- **Ponteiros:** passagem do endereço de `qtd` para que as funções possam atualizar a quantidade de livros.
+- **Ponteiros:** passagem de endereços (`qtd`, `capacidade` e o próprio vetor) para que as funções possam alterá-los, acesso aos campos com `->` e uso de `FILE *` para os arquivos.
 - **Condicionais:** decisões com `if`, `else` e `switch`.
 - **Laços de repetição:** percorrer os livros e manter o menu em execução.
 - **Manipulação de arquivos:** leitura e gravação dos registros em arquivo binário.
 
 ## Limitações
 
-- O sistema permite armazenar até 100 livros.
 - A busca compara o título completo e diferencia letras maiúsculas e minúsculas.
 - Os dados são armazenados em um arquivo binário local (`livros.dat`).
 - O programa não utiliza banco de dados nem oferece cadastro de usuários ou histórico de empréstimos.
 
 ## Objetivo acadêmico
 
-O projeto tem como objetivo praticar conceitos fundamentais da linguagem C por meio da construção de um sistema de gerenciamento de biblioteca, incluindo o uso de estruturas, vetores, funções, ponteiros, strings e manipulação de arquivos.
+O projeto tem como objetivo praticar conceitos fundamentais da linguagem C por meio da construção de um sistema de gerenciamento de biblioteca, incluindo o uso de estruturas, vetores, alocação dinâmica de memória, funções, ponteiros, strings e manipulação de arquivos.
