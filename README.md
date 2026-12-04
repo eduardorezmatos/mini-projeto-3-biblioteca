@@ -1,5 +1,16 @@
 # Sistema de Gerenciamento de Biblioteca
 
+3º Miniprojeto: projeto livre com persistência de dados em C.
+
+## Integrantes
+
+- João Pedro Mendonça Pessatto
+- Eduardo Rezende Matos
+
+## Vídeo de apresentação
+
+🎥 **Link do vídeo:** _[inserir link do vídeo aqui]_
+
 ## Sobre o projeto
 
 Este projeto consiste em um sistema de gerenciamento de biblioteca desenvolvido em linguagem C. Ele permite cadastrar livros, consultar informações, listar livros disponíveis e controlar empréstimos e devoluções.
@@ -16,6 +27,15 @@ O sistema apresenta as seguintes opções:
 4. **Marcar livro como emprestado:** altera o status do livro para emprestado, caso esteja disponível.
 5. **Marcar livro como devolvido:** altera o status do livro para disponível, caso esteja emprestado.
 6. **Sair:** encerra a execução do programa.
+
+Se o usuário digitar algo que não é número no menu ou no ano de publicação, o programa avisa que a entrada é inválida e continua funcionando normalmente.
+
+## Tecnologias utilizadas
+
+- **Linguagem:** C, usando apenas a biblioteca padrão (`stdio.h` e `string.h`).
+- **Compilador:** GCC (ou qualquer compilador C compatível).
+- **Armazenamento:** arquivo binário local (`livros.dat`).
+- Não há dependências externas, bibliotecas adicionais ou outras linguagens.
 
 ## Estrutura dos dados
 
@@ -55,14 +75,22 @@ As funções de arquivo utilizadas são:
 - `fread()`: lê os registros armazenados.
 - `fwrite()`: grava os registros no arquivo.
 - `fclose()`: fecha o arquivo após a operação.
+- `ferror()`: verifica se ocorreu erro durante a leitura.
 
 ### Carregamento dos dados
 
-No início da execução, a função `carregar()` tenta abrir `livros.dat` no modo `rb` (leitura binária). Se o arquivo não puder ser aberto, a quantidade de livros é inicializada em zero. Caso consiga abri-lo, os registros são lidos para o vetor.
+No início da execução, a função `carregar()` tenta abrir `livros.dat` no modo `rb` (leitura binária). Se o arquivo não puder ser aberto, a quantidade de livros é inicializada em zero. Caso consiga abri-lo, os registros são lidos para o vetor. Se ocorrer uma falha durante a leitura, o programa avisa o usuário e mantém apenas os livros que conseguiu ler.
 
 ### Salvamento dos dados
 
 A função `salvar()` abre `livros.dat` no modo `wb` (escrita binária) e grava os livros cadastrados. O salvamento é chamado após as operações de cadastro, empréstimo e devolução, e também ao sair do programa.
+
+### Tratamento de erros
+
+- **Arquivo inexistente:** na primeira execução `livros.dat` ainda não existe; o programa começa com zero livros, sem erro.
+- **Falha ao abrir para gravar** (ex.: sem permissão na pasta): o programa exibe uma mensagem de erro e continua funcionando.
+- **Falha na gravação:** o programa confere se `fwrite()` gravou todos os registros e se `fclose()` terminou sem erro; caso contrário, avisa o usuário.
+- **Liberação de recursos:** todo arquivo aberto é fechado com `fclose()` ao fim da operação.
 
 > **Atenção:** o modo `wb` substitui o conteúdo anterior do arquivo. O programa regrava o conjunto de registros do vetor a cada salvamento.
 
@@ -78,13 +106,13 @@ gcc main.c -o biblioteca
 
 ## Como executar
 
-No Linux:
+No Linux ou macOS:
 
 ```bash
 ./biblioteca
 ```
 
-No Windows, usando GCC:
+No Windows, compile com `gcc main.c -o biblioteca.exe` e execute:
 
 ```bash
 biblioteca.exe

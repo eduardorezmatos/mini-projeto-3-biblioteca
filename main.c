@@ -11,6 +11,13 @@ struct livro {
     int disponivel;
 };
 
+// Descarta o que sobrou na linha digitada (ex.: letras no lugar de numero)
+void limparentrada() {
+    int c;
+
+    while ((c = getchar()) != '\n' && c != EOF);
+}
+
 // Salva os livros no arquivo
 void salvar(struct livro livros[], int qtd) {
     FILE *arquivo;
@@ -22,9 +29,13 @@ void salvar(struct livro livros[], int qtd) {
         return;
     }
 
-    fwrite(livros, sizeof(struct livro), qtd, arquivo);
+    int gravados = fwrite(livros, sizeof(struct livro), qtd, arquivo);
 
-    fclose(arquivo);
+    // fclose tambem pode falhar (ex.: disco cheio ao descarregar o buffer)
+    if (fclose(arquivo) != 0 || gravados != qtd) {
+        printf("Erro ao gravar os dados no arquivo!\n");
+        return;
+    }
 
     printf("Dados salvos com sucesso!\n");
 }
@@ -42,6 +53,10 @@ void carregar(struct livro livros[], int *qtd) {
 
     *qtd = fread(livros, sizeof(struct livro),
                  maximolivros, arquivo);
+
+    if (ferror(arquivo)) {
+        printf("Erro ao ler o arquivo! Foram recuperados apenas os livros lidos.\n");
+    }
 
     fclose(arquivo);
 
@@ -67,7 +82,12 @@ void adicionar(struct livro livros[], int *qtd) {
     livros[*qtd].autor[strcspn(livros[*qtd].autor, "\n")] = '\0';
 
     printf("ano de publicacao:\n");
-    scanf("%d", &livros[*qtd].ano);
+
+    if (scanf("%d", &livros[*qtd].ano) != 1) {
+        limparentrada();
+        printf("ano invalido! livro nao adicionado.\n");
+        return;
+    }
 
     livros[*qtd].disponivel = 1;
 
@@ -199,6 +219,7 @@ int main() {
 
     int qtd = 0;
     int opcao;
+    int lido;
 
     // Recupera os dados salvos anteriormente
     carregar(livros, &qtd);
@@ -215,7 +236,17 @@ int main() {
         printf("6. sair\n");
 
         printf("escolha uma opcao: ");
-        scanf("%d", &opcao);
+
+        lido = scanf("%d", &opcao);
+
+        if (lido == EOF) {
+            // fim da entrada: sai salvando
+            opcao = 6;
+        } else if (lido != 1) {
+            // digitou algo que nao e numero
+            limparentrada();
+            opcao = 0;
+        }
 
         switch (opcao) {
 
