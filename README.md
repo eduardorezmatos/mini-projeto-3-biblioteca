@@ -145,12 +145,6 @@ O arquivo `livros.dat` será criado no diretório de trabalho do programa quando
 - **Laços de repetição:** percorrer os livros e manter o menu em execução.
 - **Manipulação de arquivos:** leitura e gravação dos registros em arquivo binário.
 
-## Limitações
-
-- A busca compara o título completo e diferencia letras maiúsculas e minúsculas.
-- Os dados são armazenados em um arquivo binário local (`livros.dat`).
-- O programa não utiliza banco de dados nem oferece cadastro de usuários ou histórico de empréstimos.
-
 ## Objetivo acadêmico
 
 O projeto tem como objetivo praticar conceitos fundamentais da linguagem C por meio da construção de um sistema de gerenciamento de biblioteca, incluindo o uso de estruturas, vetores, alocação dinâmica de memória, funções, ponteiros, strings e manipulação de arquivos.
