@@ -4,8 +4,8 @@
 
 ## Integrantes
 
-- João Pedro Mendonça Pessatto
 - Eduardo Rezende Matos
+- João Pedro Mendonça Pessatto
 
 ## Vídeo de apresentação
 
