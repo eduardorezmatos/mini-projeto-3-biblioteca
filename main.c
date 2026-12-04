@@ -12,16 +12,12 @@ struct livro {
     int disponivel;
 };
 
-// Descarta o que sobrou na linha digitada (ex.: letras no lugar de numero)
 void limparentrada() {
     int c;
 
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-// Garante espaco para mais um livro no vetor dinamico.
-// Quando o vetor esta cheio, dobra a capacidade com realloc.
-// Retorna 1 se ha espaco e 0 se faltou memoria.
 int aumentarcapacidade(struct livro **livros, int qtd, int *capacidade) {
 
     if (qtd < *capacidade) {
@@ -30,7 +26,6 @@ int aumentarcapacidade(struct livro **livros, int qtd, int *capacidade) {
 
     int novacapacidade = *capacidade * 2;
 
-    // realloc em variavel temporaria: se falhar, o vetor antigo continua valido
     struct livro *novo = realloc(*livros, novacapacidade * sizeof(struct livro));
 
     if (novo == NULL) {
@@ -57,7 +52,6 @@ void salvar(struct livro livros[], int qtd) {
 
     int gravados = fwrite(livros, sizeof(struct livro), qtd, arquivo);
 
-    // fclose tambem pode falhar (ex.: disco cheio ao descarregar o buffer)
     if (fclose(arquivo) != 0 || gravados != qtd) {
         printf("Erro ao gravar os dados no arquivo!\n");
         return;
@@ -66,8 +60,7 @@ void salvar(struct livro livros[], int qtd) {
     printf("Dados salvos com sucesso!\n");
 }
 
-// Carrega os livros do arquivo, um por vez, aumentando o vetor quando preciso.
-// Retorna 1 se deu certo e 0 se houve erro (leitura ou memoria).
+// Carrega os livros do arquivo
 int carregar(struct livro **livros, int *qtd, int *capacidade) {
     FILE *arquivo;
     struct livro lido;
@@ -76,7 +69,6 @@ int carregar(struct livro **livros, int *qtd, int *capacidade) {
 
     arquivo = fopen("livros.dat", "rb");
 
-    // arquivo inexistente: primeira execucao, comeca sem livros
     if (arquivo == NULL) {
         return 1;
     }
@@ -112,7 +104,6 @@ void adicionar(struct livro **livros, int *qtd, int *capacidade) {
         return;
     }
 
-    // ponteiro para a proxima posicao livre do vetor
     struct livro *novo = &(*livros)[*qtd];
 
     printf("titulo:\n");
@@ -265,7 +256,6 @@ int main() {
     int opcao;
     int lido;
 
-    // Reserva memoria inicial para o vetor de livros
     struct livro *livros = malloc(capacidade * sizeof(struct livro));
 
     if (livros == NULL) {
@@ -273,8 +263,7 @@ int main() {
         return 1;
     }
 
-    // Recupera os dados salvos anteriormente.
-    // Se falhar, encerra sem salvar para nao sobrescrever o arquivo com dados incompletos.
+    // Recupera os dados salvos anteriormente
     if (!carregar(&livros, &qtd, &capacidade)) {
         printf("Programa encerrado para nao perder os dados do arquivo.\n");
         free(livros);
@@ -297,10 +286,8 @@ int main() {
         lido = scanf("%d", &opcao);
 
         if (lido == EOF) {
-            // fim da entrada: sai salvando
             opcao = 6;
         } else if (lido != 1) {
-            // digitou algo que nao e numero
             limparentrada();
             opcao = 0;
         }
@@ -342,7 +329,6 @@ int main() {
 
     } while (opcao != 6);
 
-    // Libera a memoria alocada
     free(livros);
 
     return 0;
