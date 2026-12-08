@@ -26,7 +26,8 @@ O sistema apresenta as seguintes opções:
 3. **Listar livros disponíveis:** exibe os livros que estão disponíveis para empréstimo.
 4. **Marcar livro como emprestado:** altera o status do livro para emprestado, caso esteja disponível.
 5. **Marcar livro como devolvido:** altera o status do livro para disponível, caso esteja emprestado.
-6. **Sair:** encerra a execução do programa.
+6. **Apagar livro:** remove do cadastro o livro com o título informado.
+7. **Sair:** encerra a execução do programa.
 
 Se o usuário digitar algo que não é número no menu ou no ano de publicação, o programa avisa que a entrada é inválida e continua funcionando normalmente.
 
@@ -76,6 +77,7 @@ Assim, não existe mais um limite fixo de livros: a quantidade depende apenas da
 | `listardisponiveis()` | Lista os livros disponíveis. |
 | `emprestarlivro()` | Registra o empréstimo de um livro. |
 | `devolverlivro()` | Registra a devolução de um livro. |
+| `apagarlivro()` | Remove um livro do vetor, deslocando os seguintes uma posição para trás. |
 | `main()` | Exibe o menu e controla a execução das opções. |
 
 ## Manipulação de arquivos
@@ -96,7 +98,7 @@ No início da execução, a função `carregar()` tenta abrir `livros.dat` no mo
 
 ### Salvamento dos dados
 
-A função `salvar()` abre `livros.dat` no modo `wb` (escrita binária) e grava os livros cadastrados. O salvamento é chamado somente quando um livro é cadastrado, emprestado ou devolvido com sucesso. Se a operação falhar (livro não encontrado, ano inválido, livro já emprestado etc.), nada é alterado e o arquivo não é regravado. Como cada alteração já é salva na hora, não é preciso salvar ao sair.
+A função `salvar()` abre `livros.dat` no modo `wb` (escrita binária) e grava os livros cadastrados. O salvamento é chamado somente quando um livro é cadastrado, emprestado, devolvido ou apagado com sucesso. Se a operação falhar (livro não encontrado, ano inválido, livro já emprestado etc.), nada é alterado e o arquivo não é regravado. Como cada alteração já é salva na hora, não é preciso salvar ao sair.
 
 ### Tratamento de erros
 

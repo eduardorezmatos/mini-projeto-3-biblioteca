@@ -254,6 +254,36 @@ int devolverlivro(struct livro livros[], int qtd) {
     return 0;
 }
 
+int apagarlivro(struct livro livros[], int *qtd) {
+
+    char busca[100];
+
+    printf("digite o titulo do livro: ");
+
+    fgets(busca, 100, stdin);
+    busca[strcspn(busca, "\n")] = '\0';
+
+    for (int i = 0; i < *qtd; i++) {
+
+        if (strcmp(livros[i].titulo, busca) == 0) {
+
+            for (int j = i; j < *qtd - 1; j++) {
+                livros[j] = livros[j + 1];
+            }
+
+            (*qtd)--;
+
+            printf("livro apagado!\n");
+
+            return 1;
+        }
+    }
+
+    printf("livro nao encontrado\n");
+
+    return 0;
+}
+
 int main() {
 
     int qtd = 0;
@@ -284,14 +314,15 @@ int main() {
         printf("3. listar livros disponiveis\n");
         printf("4. marcar livro como emprestado\n");
         printf("5. marcar livro como devolvido\n");
-        printf("6. sair\n");
+        printf("6. apagar livro\n");
+        printf("7. sair\n");
 
         printf("escolha uma opcao: ");
 
         lido = scanf("%d", &opcao);
 
         if (lido == EOF) {
-            opcao = 6;
+            opcao = 7;
         } else {
             limparentrada();
 
@@ -329,6 +360,12 @@ int main() {
                 break;
 
             case 6:
+                if (apagarlivro(livros, &qtd)) {
+                    salvar(livros, qtd);
+                }
+                break;
+
+            case 7:
                 printf("saindo...\n");
                 break;
 
@@ -337,12 +374,12 @@ int main() {
                 break;
         }
 
-        if (opcao != 6) {
+        if (opcao != 7) {
             printf("\npressione ENTER para voltar ao menu...");
             limparentrada();
         }
 
-    } while (opcao != 6);
+    } while (opcao != 7);
 
     free(livros);
 
