@@ -97,17 +97,16 @@ int carregar(struct livro **livros, int *qtd, int *capacidade) {
     return 1;
 }
 
-void adicionar(struct livro **livros, int *qtd, int *capacidade) {
+int adicionar(struct livro **livros, int *qtd, int *capacidade) {
 
     if (!aumentarcapacidade(livros, *qtd, capacidade)) {
         printf("livro nao adicionado.\n");
-        return;
+        return 0;
     }
 
     struct livro *novo = &(*livros)[*qtd];
 
     printf("titulo:\n");
-    getchar();
 
     fgets(novo->titulo, 100, stdin);
     novo->titulo[strcspn(novo->titulo, "\n")] = '\0';
@@ -122,22 +121,24 @@ void adicionar(struct livro **livros, int *qtd, int *capacidade) {
     if (scanf("%d", &novo->ano) != 1) {
         limparentrada();
         printf("ano invalido! livro nao adicionado.\n");
-        return;
+        return 0;
     }
+
+    limparentrada();
 
     novo->disponivel = 1;
 
     (*qtd)++;
 
     printf("livro adicionado!\n");
+
+    return 1;
 }
 
 void buscar(struct livro livros[], int qtd) {
 
     char busca[100];
     int encontrado = 0;
-
-    getchar();
 
     printf("digite o titulo do livro: ");
 
@@ -167,6 +168,8 @@ void buscar(struct livro livros[], int qtd) {
 
 void listardisponiveis(struct livro livros[], int qtd) {
 
+    int encontrados = 0;
+
     for (int i = 0; i < qtd; i++) {
 
         if (livros[i].disponivel) {
@@ -175,16 +178,19 @@ void listardisponiveis(struct livro livros[], int qtd) {
                    livros[i].titulo,
                    livros[i].autor,
                    livros[i].ano);
+
+            encontrados++;
         }
+    }
+
+    if (encontrados == 0) {
+        printf("nenhum livro disponivel\n");
     }
 }
 
-void emprestarlivro(struct livro livros[], int qtd) {
+int emprestarlivro(struct livro livros[], int qtd) {
 
     char busca[100];
-    int encontrado = 0;
-
-    getchar();
 
     printf("digite o titulo do livro: ");
 
@@ -201,26 +207,23 @@ void emprestarlivro(struct livro livros[], int qtd) {
 
                 printf("livro emprestado!\n");
 
-            } else {
-
-                printf("livro ja emprestado!\n");
+                return 1;
             }
 
-            encontrado = 1;
-            break;
+            printf("livro ja emprestado!\n");
+
+            return 0;
         }
     }
 
-    if (!encontrado) {
-        printf("livro nao encontrado\n");
-    }
+    printf("livro nao encontrado\n");
+
+    return 0;
 }
 
-void devolverlivro(struct livro livros[], int qtd) {
+int devolverlivro(struct livro livros[], int qtd) {
 
     char busca[100];
-
-    getchar();
 
     printf("digite o titulo do livro: ");
 
@@ -237,16 +240,18 @@ void devolverlivro(struct livro livros[], int qtd) {
 
                 printf("livro devolvido!\n");
 
-            } else {
-
-                printf("livro ja estava disponivel!\n");
+                return 1;
             }
 
-            return;
+            printf("livro ja estava disponivel!\n");
+
+            return 0;
         }
     }
 
     printf("livro nao encontrado\n");
+
+    return 0;
 }
 
 int main() {
@@ -287,16 +292,20 @@ int main() {
 
         if (lido == EOF) {
             opcao = 6;
-        } else if (lido != 1) {
+        } else {
             limparentrada();
-            opcao = 0;
+
+            if (lido != 1) {
+                opcao = 0;
+            }
         }
 
         switch (opcao) {
 
             case 1:
-                adicionar(&livros, &qtd, &capacidade);
-                salvar(livros, qtd);
+                if (adicionar(&livros, &qtd, &capacidade)) {
+                    salvar(livros, qtd);
+                }
                 break;
 
             case 2:
@@ -308,23 +317,29 @@ int main() {
                 break;
 
             case 4:
-                emprestarlivro(livros, qtd);
-                salvar(livros, qtd);
+                if (emprestarlivro(livros, qtd)) {
+                    salvar(livros, qtd);
+                }
                 break;
 
             case 5:
-                devolverlivro(livros, qtd);
-                salvar(livros, qtd);
+                if (devolverlivro(livros, qtd)) {
+                    salvar(livros, qtd);
+                }
                 break;
 
             case 6:
-                salvar(livros, qtd);
                 printf("saindo...\n");
                 break;
 
             default:
                 printf("opcao invalida!\n");
                 break;
+        }
+
+        if (opcao != 6) {
+            printf("\npressione ENTER para voltar ao menu...");
+            limparentrada();
         }
 
     } while (opcao != 6);

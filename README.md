@@ -30,6 +30,8 @@ O sistema apresenta as seguintes opções:
 
 Se o usuário digitar algo que não é número no menu ou no ano de publicação, o programa avisa que a entrada é inválida e continua funcionando normalmente.
 
+Após cada operação, o resultado fica na tela até o usuário pressionar ENTER, e só então o menu é exibido novamente.
+
 ## Tecnologias utilizadas
 
 - **Linguagem:** C, usando apenas a biblioteca padrão (`stdio.h`, `stdlib.h` e `string.h`).
@@ -94,7 +96,7 @@ No início da execução, a função `carregar()` tenta abrir `livros.dat` no mo
 
 ### Salvamento dos dados
 
-A função `salvar()` abre `livros.dat` no modo `wb` (escrita binária) e grava os livros cadastrados. O salvamento é chamado após as operações de cadastro, empréstimo e devolução, e também ao sair do programa.
+A função `salvar()` abre `livros.dat` no modo `wb` (escrita binária) e grava os livros cadastrados. O salvamento é chamado somente quando um livro é cadastrado, emprestado ou devolvido com sucesso. Se a operação falhar (livro não encontrado, ano inválido, livro já emprestado etc.), nada é alterado e o arquivo não é regravado. Como cada alteração já é salva na hora, não é preciso salvar ao sair.
 
 ### Tratamento de erros
 
